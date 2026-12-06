@@ -1,0 +1,110 @@
+groups:
+  - name: safe-vm-analysis
+    rules:
+      - alert: AnalysisApiDown
+        expr: up{job="safe-vm-analysis"} == 0
+        for: 1m
+        labels: {severity: critical, category: availability}
+        annotations:
+          summary: "Сервис анализа недоступен"
+          description: "Prometheus не получает метрики API анализа виртуальных машин более одной минуты."
+      - alert: CollectionErrorsDetected
+        expr: increase(collection_errors_total[10m]) > 0
+        labels: {severity: warning, category: data_collection}
+        annotations:
+          summary: "Обнаружены ошибки сбора libvirt"
+          description: "За последние 10 минут зарегистрирована как минимум одна ошибка сбора данных."
+      - alert: LibvirtConnectionFailuresDetected
+        expr: sum(increase(libvirt_connection_attempts_total{result!="success"}[10m])) > 0
+        labels: {severity: warning, category: access_control}
+        annotations:
+          summary: "Обнаружены неуспешные подключения к libvirt"
+          description: "За последние 10 минут зафиксировано неуспешное read-only-подключение к исходному или целевому узлу."
+      - alert: InspectionDataUnavailable
+        expr: increase(data_unavailable_total[10m]) > 0
+        labels: {severity: warning, category: data_quality}
+        annotations:
+          summary: "Инспекция выполнена с неполными данными"
+          description: "Получен статус DATA_UNAVAILABLE; положительное решение нельзя считать доказанным."
+      - alert: InspectionDataGapsDetected
+        expr: sum(increase(inspection_data_gaps_total[10m])) > 0
+        labels: {severity: warning, category: data_quality}
+        annotations:
+          summary: "Обнаружены пропуски обязательных полей"
+          description: "В инвентаризационном профиле отсутствуют поля, необходимые для полной оценки."
+      - alert: BlockingAssessmentDecision
+        expr: sum(increase(assessment_decisions_total{decision="BLOCK"}[10m])) > 0
+        labels: {severity: critical, category: security_assessment}
+        annotations:
+          summary: "Сформировано блокирующее решение"
+          description: "Подсистема оценки сформировала решение BLOCK. Требуется проверить правила совместимости и безопасности."
+      - alert: CriticalSecurityFindingDetected
+        expr: sum(increase(security_findings_total{severity="CRITICAL"}[10m])) > 0
+        labels: {severity: critical, category: security_assessment}
+        annotations:
+          summary: "Обнаружена критическая проблема безопасности"
+          description: "Сработало как минимум одно правило SEC с уровнем CRITICAL."
+      - alert: AuditChainInvalid
+        expr: audit_chain_valid == 0
+        for: 1m
+        labels: {severity: critical, category: audit_integrity}
+        annotations:
+          summary: "Нарушена целостность журнала аудита"
+          description: "Последняя проверка хеш-цепочки аудита завершилась отрицательно."
+      - alert: AuditHmacDisabled
+        expr: audit_hmac_enabled == 0
+        for: 1m
+        labels: {severity: critical, category: audit_integrity}
+        annotations:
+          summary: "Криптографическая защита аудита отключена"
+          description: "Журнал аудита не защищён HMAC-SHA-256; режим доказуемой целостности не обеспечен."
+      - alert: SecurityConfigurationIntegrityInvalid
+        expr: security_config_integrity == 0
+        for: 1m
+        labels: {severity: critical, category: configuration_integrity}
+        annotations:
+          summary: "Нарушена целостность защитной конфигурации"
+          description: "HMAC-манифест или контрольные суммы защищаемых конфигурационных файлов не прошли проверку."
+      - alert: SnapshotWriteErrorsDetected
+        expr: increase(inspection_snapshot_write_errors_total[10m]) > 0
+        labels: {severity: critical, category: evidence_storage}
+        annotations:
+          summary: "Не удаётся сохранять снимки инспекций"
+          description: "За последние 10 минут зарегистрирована ошибка сохранения результата инспекции."
+      - alert: MigrationThreatDetected
+        expr: sum(increase(threat_assessment_results_total{status="DETECTED"}[10m])) > 0
+        labels: {severity: critical, category: threat_assessment}
+        annotations:
+          summary: "Выявлена предпосылка угрозы миграции"
+          description: "За последние 10 минут хотя бы одна угроза получила статус DETECTED."
+      - alert: ThreatEvidenceIncomplete
+        expr: assessment_evidence_completeness_percent < 80
+        for: 1m
+        labels: {severity: warning, category: threat_assessment}
+        annotations:
+          summary: "Недостаточная полнота доказательств"
+          description: "Средняя полнота доказательств последней оценки ниже 80 процентов."
+      - alert: ConfigurationDriftDetected
+        expr: configuration_drift_detected == 1
+        labels: {severity: critical, category: configuration_integrity}
+        annotations:
+          summary: "Обнаружен конфигурационный дрейф"
+          description: "Последняя оценка выявила отличие от утверждённой базовой линии по правилу SEC-11."
+      - alert: ConfirmedVirtualizationVulnerability
+        expr: sum(increase(virtualization_vulnerability_results_total{status="VULNERABLE"}[10m])) > 0
+        labels: {severity: critical, category: vulnerability_management}
+        annotations:
+          summary: "Подтверждена уязвимость компонента виртуализации"
+          description: "За последние 10 минут поставщик ОС подтвердил уязвимый пакет QEMU или libvirt на проверяемом узле."
+      - alert: ExploitableVirtualizationVulnerability
+        expr: sum(increase(exploitable_virtualization_vulnerabilities_total[10m])) > 0
+        labels: {severity: critical, category: vulnerability_management}
+        annotations:
+          summary: "Обнаружена экспонированная уязвимость виртуализации"
+          description: "Подтверждён уязвимый пакет, а в конфигурации ВМ обнаружена соответствующая предпосылка эксплуатации."
+      - alert: VulnerabilityUpdateStatusUnknown
+        expr: sum(increase(virtualization_vulnerability_results_total{status="UPDATE_STATUS_UNKNOWN"}[10m])) > 0
+        labels: {severity: warning, category: vulnerability_management}
+        annotations:
+          summary: "Не подтверждено состояние обновлений виртуализации"
+          description: "Для QEMU или libvirt не удалось подтвердить наличие исправления по бюллетеню поставщика ОС."

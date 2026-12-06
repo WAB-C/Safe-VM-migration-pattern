@@ -1,0 +1,38 @@
+# Python environments and bytecode
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+
+# Test, lint, and coverage artifacts
+.pytest_cache/
+.pytest-*/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+test-tmp/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.security/
+*.pem
+lab-private/codex_vm_lab_ed25519
+lab-private/codex_vm_lab_ed25519.pub
+lab-private/known_hosts
+
+# Runtime state
+data/audit*.jsonl
+data/baselines/
+data/inspections/
+
+# deployment packages
+*.tar.gz
+*.zip

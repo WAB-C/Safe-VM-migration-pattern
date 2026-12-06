@@ -1,0 +1,8 @@
+{
+  "migration_id": "stage9-guest-os-real-001",
+  "vm_ref": "nir4-guest-analysis-vm",
+  "source_host_id": "kvm-source",
+  "destination_host_id": "kvm-destination",
+  "migration_transport": "tunnelled-ssh",
+  "migration_transport_encrypted": true
+}

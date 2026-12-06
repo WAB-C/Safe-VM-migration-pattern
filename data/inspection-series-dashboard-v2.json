@@ -1,0 +1,79 @@
+{
+  "runs": 12,
+  "mean_seconds": 1.3568149666656002,
+  "p95_seconds": 1.3975317000003997,
+  "samples": [
+    {
+      "run": 1,
+      "duration_seconds": 3.853546500002267,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 2,
+      "duration_seconds": 1.3745163999992656,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 3,
+      "duration_seconds": 1.3975317000003997,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 4,
+      "duration_seconds": 0.9910543000005418,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 5,
+      "duration_seconds": 1.0371904999919934,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 6,
+      "duration_seconds": 0.9555350000009639,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 7,
+      "duration_seconds": 1.1922873000003165,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 8,
+      "duration_seconds": 1.030298199999379,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 9,
+      "duration_seconds": 1.061506099998951,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 10,
+      "duration_seconds": 1.1856479999987641,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 11,
+      "duration_seconds": 1.1652166999992914,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 12,
+      "duration_seconds": 1.03744889999507,
+      "status": "COMPLETE",
+      "http_status": 200
+    }
+  ]
+}

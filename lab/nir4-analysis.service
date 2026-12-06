@@ -1,0 +1,41 @@
+[Unit]
+Description=NIR 4 KVM/libvirt analysis service
+Wants=network-online.target docker.service
+After=network-online.target libvirtd.service docker.service
+Requires=libvirtd.service
+
+[Service]
+Type=simple
+User=migr_user
+Group=migr_user
+WorkingDirectory=/home/migr_user/safe-vm-migration
+Environment=SECURE_MODE=true
+Environment=SECURITY_PROFILE=strict
+EnvironmentFile=-/home/migr_user/safe-vm-migration/.env.lab
+Environment=HOST_REGISTRY_PATH=/home/migr_user/safe-vm-migration/config/hosts.json
+Environment=AUDIT_LOG_PATH=/home/migr_user/safe-vm-migration/data/lab-audit-hmac.jsonl
+Environment=INSPECTION_DIR=/home/migr_user/safe-vm-migration/data/lab-inspections
+Environment=BASELINE_DIR=/home/migr_user/safe-vm-migration/data/baselines
+Environment=SECURITY_INTEGRITY_ENFORCED=true
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=SECURITY_MANIFEST_PATH=/home/migr_user/safe-vm-migration/config/security-manifest.json
+ExecStartPre=/home/migr_user/safe-vm-migration/.venv-lab/bin/python /home/migr_user/safe-vm-migration/lab/wait_for_postgres.py --timeout 120
+ExecStart=/home/migr_user/safe-vm-migration/.venv-lab/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/migr_user/safe-vm-migration/data
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

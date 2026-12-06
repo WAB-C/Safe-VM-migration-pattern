@@ -1,0 +1,48 @@
+<domain type="qemu">
+  <name>nir4-test-vm</name>
+  <uuid>4d3b27c8-1b38-4f96-9a19-2b6ff1ad4001</uuid>
+  <memory unit="MiB">512</memory>
+  <currentMemory unit="MiB">512</currentMemory>
+  <vcpu placement="static">1</vcpu>
+  <os>
+    <type arch="x86_64" machine="pc-i440fx-6.2">hvm</type>
+    <boot dev="hd"/>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+  </features>
+  <cpu mode="custom" match="exact">
+    <model fallback="allow">qemu64</model>
+    <feature policy="require" name="nx"/>
+  </cpu>
+  <clock offset="utc"/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>restart</on_reboot>
+  <on_crash>destroy</on_crash>
+  <devices>
+    <emulator>/usr/bin/qemu-system-x86_64</emulator>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="qcow2"/>
+      <source file="/var/lib/libvirt/images/nir4-test-vm.qcow2"/>
+      <target dev="vda" bus="virtio"/>
+    </disk>
+    <controller type="usb" index="0" model="piix3-uhci"/>
+    <controller type="pci" index="0" model="pci-root"/>
+    <interface type="network">
+      <mac address="52:54:00:4d:40:01"/>
+      <source network="default"/>
+      <model type="virtio"/>
+    </interface>
+    <serial type="pty">
+      <target type="isa-serial" port="0"/>
+    </serial>
+    <console type="pty">
+      <target type="serial" port="0"/>
+    </console>
+    <video>
+      <model type="virtio" heads="1" primary="yes"/>
+    </video>
+    <memballoon model="virtio"/>
+  </devices>
+</domain>

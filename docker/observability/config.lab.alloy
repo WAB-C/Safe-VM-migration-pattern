@@ -1,0 +1,19 @@
+loki.source.journal "nir4_analysis" {
+  path    = "/var/log/journal"
+  matches = "_SYSTEMD_UNIT=nir4-analysis.service"
+
+  labels = {
+    environment  = "nir4-testbed",
+    host         = "kvm-source",
+    job          = "nir4-analysis",
+    service_name = "nir4-analysis",
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

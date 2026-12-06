@@ -1,0 +1,147 @@
+{
+  "uid": "safe-vm-threats",
+  "title": "Мониторинг угроз миграции ВМ",
+  "schemaVersion": 40,
+  "version": 1,
+  "style": "light",
+  "refresh": "10s",
+  "time": {"from": "now-6h", "to": "now"},
+  "tags": ["kvm", "security", "threat-assessment"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Охват каталога угроз правилами",
+      "description": "Средняя доля связанных правил, включённых выбранным профилем, без угроз вне области анализа.",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 5},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 80}, {"color": "green", "value": 95}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "threat_catalog_coverage_percent", "legendFormat": "Охват"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Полнота доказательств",
+      "description": "Средняя полнота доказательств последней оценки для угроз в области анализа.",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 5},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 80}, {"color": "green", "value": 95}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "assessment_evidence_completeness_percent", "legendFormat": "Доказательства"}]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Выявленные предпосылки",
+      "description": "Накопленное число результатов со статусом DETECTED.",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 5},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(threat_assessment_results_total{status=\"DETECTED\"}) or vector(0)", "legendFormat": "Предпосылки"}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Недостаточно данных",
+      "description": "Результаты, где угроза не оценена полностью из-за данных или профиля.",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 5},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(threat_assessment_results_total{status=~\"DATA_UNAVAILABLE|PARTIALLY_ASSESSED|NOT_ASSESSED\"}) or vector(0)", "legendFormat": "Неполная оценка"}]
+    },
+    {
+      "id": 5,
+      "type": "bargauge",
+      "title": "Распределение статусов угроз",
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(threat_assessment_results_total{status=\"DETECTED\"}) or vector(0)", "legendFormat": "Выявлена предпосылка"},
+        {"expr": "sum(threat_assessment_results_total{status=\"NOT_DETECTED\"}) or vector(0)", "legendFormat": "Признаки не обнаружены"},
+        {"expr": "sum(threat_assessment_results_total{status=\"DATA_UNAVAILABLE\"}) or vector(0)", "legendFormat": "Недостаточно данных"},
+        {"expr": "sum(threat_assessment_results_total{status=\"PARTIALLY_ASSESSED\"}) or vector(0)", "legendFormat": "Частично оценена"},
+        {"expr": "sum(threat_assessment_results_total{status=\"NOT_ASSESSED\"}) or vector(0)", "legendFormat": "Не оценивалась"},
+        {"expr": "sum(threat_assessment_results_total{status=\"OUT_OF_SCOPE\"}) or vector(0)", "legendFormat": "Вне области анализа"}
+      ]
+    },
+    {
+      "id": 6,
+      "type": "bargauge",
+      "title": "Выявленные угрозы по идентификаторам",
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [{"expr": "sum by (threat_id) (threat_assessment_results_total{status=\"DETECTED\"})", "legendFormat": "{{threat_id}}"}]
+    },
+    {
+      "id": 7,
+      "type": "bargauge",
+      "title": "Критичность находок по угрозам",
+      "description": "Максимальная критичность связанных находок в каждой выполненной оценке.",
+      "gridPos": {"x": 0, "y": 13, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum by (threat_id) (threat_findings_total{severity=\"CRITICAL\"})", "legendFormat": "Критическая: {{threat_id}}"},
+        {"expr": "sum by (threat_id) (threat_findings_total{severity=\"SIGNIFICANT\"})", "legendFormat": "Значимая: {{threat_id}}"},
+        {"expr": "sum by (threat_id) (threat_findings_total{severity=\"ACCEPTABLE\"})", "legendFormat": "Допустимая: {{threat_id}}"}
+      ]
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Риск по угрозам в последней оценке",
+      "gridPos": {"x": 12, "y": 13, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 25}, {"color": "red", "value": 60}]}, "color": {"mode": "thresholds"}}},
+      "targets": [{"expr": "threat_risk_score", "legendFormat": "{{threat_id}}"}]
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Полнота доказательств по угрозам",
+      "gridPos": {"x": 0, "y": 21, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}},
+      "targets": [{"expr": "threat_evidence_completeness_percent", "legendFormat": "{{threat_id}}"}]
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Охват правил по угрозам",
+      "gridPos": {"x": 12, "y": 21, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}},
+      "targets": [{"expr": "threat_rule_coverage_percent", "legendFormat": "{{threat_id}}"}]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Контроль конфигурационного дрейфа",
+      "description": "0 — последняя оценка не выявила дрейф; 1 — сработало правило SEC-11.",
+      "gridPos": {"x": 0, "y": 29, "w": 16, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "max": 1, "custom": {"drawStyle": "line", "lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 10, "showPoints": "always"}}},
+      "targets": [{"expr": "configuration_drift_detected", "legendFormat": "Дрейф конфигурации"}]
+    },
+    {
+      "id": 12,
+      "type": "bargauge",
+      "title": "Доступность анализа гостевой ОС",
+      "gridPos": {"x": 16, "y": 29, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(guest_inspection_results_total{status=\"AVAILABLE\"}) or vector(0)", "legendFormat": "Доступен"},
+        {"expr": "sum(guest_inspection_results_total{status!=\"AVAILABLE\"}) or vector(0)", "legendFormat": "Недоступен"}
+      ]
+    },
+    {
+      "id": 13,
+      "type": "text",
+      "title": "Интерпретация результатов",
+      "gridPos": {"x": 0, "y": 37, "w": 24, "h": 6},
+      "options": {"mode": "markdown", "content": "Статус **«Признаки не обнаружены»** означает отсутствие проверяемых правилами признаков, а не невозможность реализации угрозы. **«Недостаточно данных»** и **«Частично оценена»** требуют дополнительной проверки. Накопительные счётчики отражают все оценки после последнего перезапуска API; панели риска, охвата и полноты показывают последнее состояние каждой угрозы. Технические идентификаторы У-01–У-12 соответствуют версионируемому каталогу угроз."}
+    }
+  ]
+}

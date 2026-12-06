@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Safe VM Analysis
+    folder: Safe VM Analysis
+    type: file
+    options: {path: /var/lib/grafana/dashboards}

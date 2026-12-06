@@ -1,0 +1,53 @@
+{
+  "hosts": [
+    {
+      "id": "kvm-source",
+      "uri": "qemu:///system",
+      "collector": "libvirt",
+      "trust_level": "trusted",
+      "management_access_restricted": true,
+      "migration_network_isolated": true,
+      "guest_inspection_uri": null,
+      "distribution": "ubuntu",
+      "distribution_release": "22.04",
+      "qemu_package_version": "1:6.2+dfsg-2ubuntu6.28",
+      "libvirt_package_version": "8.0.0-1ubuntu7.10",
+      "qemu_vendor_statuses": {
+        "CVE-2024-8354": "FIXED",
+        "CVE-2025-11234": "FIXED",
+        "CVE-2024-3446": "FIXED"
+      },
+      "libvirt_vendor_statuses": {},
+      "security_inventory_path": null,
+      "security_inventory_public_key_file": null,
+      "security_inventory_key_id": null,
+      "security_inventory_max_age_hours": 24,
+      "expected_inventory_hostname": null,
+      "verified_controls": []
+    },
+    {
+      "id": "kvm-destination",
+      "uri": "qemu+ssh://kvm-destination/system",
+      "collector": "libvirt",
+      "trust_level": "trusted",
+      "management_access_restricted": true,
+      "migration_network_isolated": true,
+      "distribution": "ubuntu",
+      "distribution_release": "22.04",
+      "qemu_package_version": "1:6.2+dfsg-2ubuntu6.28",
+      "libvirt_package_version": "8.0.0-1ubuntu7.10",
+      "qemu_vendor_statuses": {
+        "CVE-2024-8354": "FIXED",
+        "CVE-2025-11234": "FIXED",
+        "CVE-2024-3446": "FIXED"
+      },
+      "libvirt_vendor_statuses": {},
+      "security_inventory_path": null,
+      "security_inventory_public_key_file": null,
+      "security_inventory_key_id": null,
+      "security_inventory_max_age_hours": 24,
+      "expected_inventory_hostname": null,
+      "verified_controls": []
+    }
+  ]
+}

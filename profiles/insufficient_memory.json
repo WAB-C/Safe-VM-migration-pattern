@@ -1,0 +1,6 @@
+{
+  "migration_id": "MIG-DEMO-BLOCK-RAM",
+  "vm": {"id": "vm-004", "name": "large-vm", "os": "Ubuntu 24.04", "memory_mb": 8192, "vcpu_count": 2, "cpu": {"required_features": ["nx"]}},
+  "source": {"hostname": "kvm-source", "hypervisor": "kvm", "hypervisor_version": "8.2", "architecture": "x86_64", "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx"], "logical_count": 8}, "memory_mb": 16384},
+  "destination": {"hostname": "kvm-destination", "hypervisor": "kvm", "hypervisor_version": "8.2", "architecture": "x86_64", "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx"], "logical_count": 8}, "memory_mb": 4096}
+}

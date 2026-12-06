@@ -1,0 +1,89 @@
+{
+  "uid": "safe-vm-drift",
+  "title": "Контроль конфигурационного дрейфа ВМ",
+  "schemaVersion": 40,
+  "version": 4,
+  "style": "light",
+  "refresh": "30s",
+  "time": {"from": "now-24h", "to": "now"},
+  "tags": ["kvm", "security", "configuration-drift"],
+  "templating": {
+    "list": [
+      {
+        "name": "vm",
+        "label": "Виртуальная машина",
+        "type": "query",
+        "datasource": {"uid":"postgresql"},
+        "definition": "SELECT DISTINCT payload#>>'{request,vm,name}' FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%'",
+        "query": "SELECT DISTINCT payload#>>'{request,vm,name}' AS __text, payload#>>'{request,vm,name}' AS __value FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IS NOT NULL ORDER BY 1",
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {"selected":true,"text":"nir4-test-vm","value":"nir4-test-vm"}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Текущее состояние дрейфа",
+      "gridPos": {"x":0,"y":0,"w":6,"h":5},
+      "datasource": {"uid":"postgresql"},
+      "fieldConfig": {"defaults":{"min":0,"max":1,"mappings":[{"type":"value","options":{"0":{"text":"Соответствует базовой линии","color":"green"},"1":{"text":"Обнаружен дрейф","color":"red"}}}],"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"red","value":1}]},"color":{"mode":"thresholds"}}},
+      "options": {"colorMode":"background","graphMode":"none"},
+      "targets": [{"refId":"A","format":"table","rawQuery":true,"rawSql":"SELECT CASE WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(payload#>'{result,security_findings}', '[]'::jsonb)) AS finding WHERE finding->>'rule_id' = 'SEC-11') THEN 1 ELSE 0 END AS \"Состояние\" FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IN (${vm:sqlstring}) AND (payload#>>'{request,approved_configuration_digest}' IS NOT NULL OR payload->'selected_baseline' IS NOT NULL) ORDER BY inspected_at DESC LIMIT 1"}]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Количество отклонений от базовой конфигурации",
+      "description": "Каждая точка показывает число независимых групп параметров, отличающихся от базовой конфигурации выбранной ВМ. Возврат к нулю подтверждает восстановление исходного состояния.",
+      "gridPos": {"x":6,"y":0,"w":10,"h":8},
+      "datasource": {"uid":"postgresql"},
+      "fieldConfig": {"defaults":{"min":0,"unit":"short","color":{"mode":"fixed","fixedColor":"blue"},"custom":{"drawStyle":"line","lineInterpolation":"smooth","lineWidth":4,"fillOpacity":12,"gradientMode":"opacity","spanNulls":false,"showPoints":"always","pointSize":10,"axisPlacement":"auto","axisLabel":"Количество изменённых компонентов","axisColorMode":"text","scaleDistribution":{"type":"linear"},"hideFrom":{"tooltip":false,"viz":false,"legend":false},"thresholdsStyle":{"mode":"off"}}}},
+      "options": {"legend":{"calcs":[],"displayMode":"list","placement":"bottom","showLegend":true},"tooltip":{"mode":"single","sort":"none"}},
+      "targets": [{"refId":"A","format":"time_series","rawQuery":true,"rawSql":"WITH records AS (SELECT inspected_at, payload, COALESCE(payload#>>'{request,approved_configuration_digest}',payload#>>'{selected_baseline,configuration_digest}') AS approved_digest, lead(COALESCE(payload#>>'{request,approved_configuration_digest}',payload#>>'{selected_baseline,configuration_digest}')) OVER (PARTITION BY payload#>>'{request,vm,name}' ORDER BY inspected_at) AS next_approved_digest FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IN (${vm:sqlstring})), baselined AS (SELECT inspected_at, payload, CASE WHEN approved_digest IS NOT NULL THEN (SELECT b.payload FROM inspection_history b WHERE b.status <> 'COLLECTION_ERROR' AND b.inspection_id NOT LIKE 'DEMO-DRIFT-%' AND b.payload#>>'{request,vm,name}'=records.payload#>>'{request,vm,name}' AND b.payload#>>'{result,configuration_digest}'=records.approved_digest ORDER BY b.inspected_at DESC LIMIT 1) WHEN next_approved_digest=payload#>>'{result,configuration_digest}' THEN payload ELSE NULL END AS baseline_payload FROM records), calculated AS (SELECT inspected_at, (CASE WHEN baseline_payload IS NOT NULL AND payload#>'{request,vm,cpu}' IS DISTINCT FROM baseline_payload#>'{request,vm,cpu}' THEN 1 ELSE 0 END + CASE WHEN baseline_payload IS NOT NULL AND payload#>>'{request,vm,memory_mb}' IS DISTINCT FROM baseline_payload#>>'{request,vm,memory_mb}' THEN 1 ELSE 0 END + CASE WHEN baseline_payload IS NOT NULL AND payload#>>'{request,vm,vcpu_count}' IS DISTINCT FROM baseline_payload#>>'{request,vm,vcpu_count}' THEN 1 ELSE 0 END + CASE WHEN baseline_payload IS NOT NULL AND payload#>'{request,vm,disks}' IS DISTINCT FROM baseline_payload#>'{request,vm,disks}' THEN 1 ELSE 0 END + CASE WHEN baseline_payload IS NOT NULL AND payload#>'{request,vm,networks}' IS DISTINCT FROM baseline_payload#>'{request,vm,networks}' THEN 1 ELSE 0 END + CASE WHEN baseline_payload IS NOT NULL AND payload#>'{request,vm,virtual_devices}' IS DISTINCT FROM baseline_payload#>'{request,vm,virtual_devices}' AND payload#>'{request,vm,disks}' IS NOT DISTINCT FROM baseline_payload#>'{request,vm,disks}' AND payload#>'{request,vm,networks}' IS NOT DISTINCT FROM baseline_payload#>'{request,vm,networks}' THEN 1 ELSE 0 END + CASE WHEN baseline_payload IS NOT NULL AND ARRAY[payload#>>'{request,vm,secure_boot}',payload#>>'{request,vm,virtual_tpm}'] IS DISTINCT FROM ARRAY[baseline_payload#>>'{request,vm,secure_boot}',baseline_payload#>>'{request,vm,virtual_tpm}'] THEN 1 ELSE 0 END) AS changed_components FROM baselined WHERE baseline_payload IS NOT NULL) SELECT inspected_at AS time, changed_components::double precision AS \"Отклонений от базовой конфигурации\" FROM calculated WHERE $__timeFilter(inspected_at) ORDER BY inspected_at"}]
+    },
+    {
+      "id": 3,
+      "type": "bargauge",
+      "title": "Изменившиеся компоненты",
+      "gridPos": {"x":16,"y":0,"w":8,"h":8},
+      "datasource": {"uid":"postgresql"},
+      "targets": [{"refId":"A","format":"table","rawQuery":true,"rawSql":"WITH pairs AS (SELECT inspected_at, payload, lag(payload) OVER (PARTITION BY payload#>>'{request,vm,name}' ORDER BY inspected_at) AS previous_payload FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IN (${vm:sqlstring})) SELECT component AS \"Компонент\", count(*) AS \"Изменения\" FROM pairs CROSS JOIN LATERAL (VALUES ('CPU', payload#>'{request,vm,cpu}' IS DISTINCT FROM previous_payload#>'{request,vm,cpu}'), ('Память', payload#>>'{request,vm,memory_mb}' IS DISTINCT FROM previous_payload#>>'{request,vm,memory_mb}'), ('vCPU', payload#>>'{request,vm,vcpu_count}' IS DISTINCT FROM previous_payload#>>'{request,vm,vcpu_count}'), ('Диски', payload#>'{request,vm,disks}' IS DISTINCT FROM previous_payload#>'{request,vm,disks}'), ('Сеть', payload#>'{request,vm,networks}' IS DISTINCT FROM previous_payload#>'{request,vm,networks}'), ('Прочие устройства', payload#>'{request,vm,virtual_devices}' IS DISTINCT FROM previous_payload#>'{request,vm,virtual_devices}' AND payload#>'{request,vm,disks}' IS NOT DISTINCT FROM previous_payload#>'{request,vm,disks}' AND payload#>'{request,vm,networks}' IS NOT DISTINCT FROM previous_payload#>'{request,vm,networks}'), ('Защита ВМ', ARRAY[payload#>>'{request,vm,secure_boot}',payload#>>'{request,vm,virtual_tpm}'] IS DISTINCT FROM ARRAY[previous_payload#>>'{request,vm,secure_boot}',previous_payload#>>'{request,vm,virtual_tpm}'])) AS changes(component, changed) WHERE previous_payload IS NOT NULL AND changed AND $__timeFilter(inspected_at) GROUP BY component ORDER BY count(*) DESC"}]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Журнал обнаруженных изменений",
+      "gridPos": {"x":0,"y":8,"w":24,"h":9},
+      "datasource": {"uid":"postgresql"},
+      "targets": [{"refId":"A","format":"table","rawQuery":true,"rawSql":"WITH ordered AS (SELECT inspection_id, inspected_at, payload, lag(payload) OVER (PARTITION BY payload#>>'{request,vm,name}' ORDER BY inspected_at) AS previous_payload FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IN (${vm:sqlstring})) SELECT inspected_at AS \"Время\", inspection_id AS \"Инспекция\", payload#>>'{request,vm,name}' AS \"ВМ\", concat_ws('; ', CASE WHEN payload#>'{request,vm,cpu}' IS DISTINCT FROM previous_payload#>'{request,vm,cpu}' THEN 'модель или возможности CPU изменены' END, CASE WHEN payload#>>'{request,vm,memory_mb}' IS DISTINCT FROM previous_payload#>>'{request,vm,memory_mb}' THEN 'память: ' || COALESCE(previous_payload#>>'{request,vm,memory_mb}','—') || ' → ' || COALESCE(payload#>>'{request,vm,memory_mb}','—') || ' МБ' END, CASE WHEN payload#>>'{request,vm,vcpu_count}' IS DISTINCT FROM previous_payload#>>'{request,vm,vcpu_count}' THEN 'vCPU: ' || COALESCE(previous_payload#>>'{request,vm,vcpu_count}','—') || ' → ' || COALESCE(payload#>>'{request,vm,vcpu_count}','—') END, CASE WHEN payload#>'{request,vm,disks}' IS DISTINCT FROM previous_payload#>'{request,vm,disks}' THEN 'число дисков: ' || COALESCE(jsonb_array_length(previous_payload#>'{request,vm,disks}')::text,'—') || ' → ' || COALESCE(jsonb_array_length(payload#>'{request,vm,disks}')::text,'—') END, CASE WHEN payload#>'{request,vm,networks}' IS DISTINCT FROM previous_payload#>'{request,vm,networks}' THEN 'число сетевых подключений: ' || COALESCE(jsonb_array_length(previous_payload#>'{request,vm,networks}')::text,'—') || ' → ' || COALESCE(jsonb_array_length(payload#>'{request,vm,networks}')::text,'—') END, CASE WHEN payload#>'{request,vm,virtual_devices}' IS DISTINCT FROM previous_payload#>'{request,vm,virtual_devices}' AND payload#>'{request,vm,disks}' IS NOT DISTINCT FROM previous_payload#>'{request,vm,disks}' AND payload#>'{request,vm,networks}' IS NOT DISTINCT FROM previous_payload#>'{request,vm,networks}' THEN 'изменены прочие виртуальные устройства' END, CASE WHEN ARRAY[payload#>>'{request,vm,secure_boot}',payload#>>'{request,vm,virtual_tpm}'] IS DISTINCT FROM ARRAY[previous_payload#>>'{request,vm,secure_boot}',previous_payload#>>'{request,vm,virtual_tpm}'] THEN 'изменены параметры Secure Boot или vTPM' END) AS \"Фактические изменения\", CASE WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(payload#>'{result,security_findings}', '[]'::jsonb)) AS finding WHERE finding->>'rule_id'='SEC-11') THEN 'SEC-11: дрейф обнаружен' WHEN payload#>>'{request,approved_configuration_digest}' IS NOT NULL OR payload->'selected_baseline' IS NOT NULL THEN 'соответствует базовой линии' ELSE 'базовая линия не задана' END AS \"Результат контроля\", left(payload#>>'{result,configuration_digest}', 23) || '…' AS \"Текущий отпечаток\" FROM ordered WHERE previous_payload IS NOT NULL AND payload#>'{request,vm}' IS DISTINCT FROM previous_payload#>'{request,vm}' AND $__timeFilter(inspected_at) ORDER BY inspected_at DESC LIMIT 100"}]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Текущее состояние параметров безопасности",
+      "gridPos": {"x":0,"y":17,"w":24,"h":8},
+      "datasource": {"uid":"postgresql"},
+      "targets": [{"refId":"A","format":"table","rawQuery":true,"rawSql":"SELECT DISTINCT ON (payload#>>'{request,vm,name}') 'REAL' AS \"Источник\", payload#>>'{request,vm,name}' AS \"ВМ\", inspected_at AS \"Последняя инспекция\", payload#>>'{request,vm,secure_boot}' AS \"Secure Boot ВМ\", payload#>>'{request,vm,virtual_tpm}' AS \"vTPM ВМ\", payload#>>'{request,destination,secure_boot}' AS \"Secure Boot хоста\", payload#>>'{request,destination,iommu}' AS \"IOMMU\", payload#>>'{request,destination,virtual_tpm_supported}' AS \"Поддержка vTPM\", payload#>>'{request,destination,qemu_version}' AS \"QEMU\", payload#>>'{request,destination,libvirt_version}' AS \"libvirt\", payload#>>'{request,destination,connection_read_only}' AS \"Read-only\" FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IN (${vm:sqlstring}) ORDER BY payload#>>'{request,vm,name}', inspected_at DESC"}]
+    },
+    {
+      "id": 6,
+      "type": "text",
+      "title": "Принцип работы контроля дрейфа",
+      "gridPos": {"x":0,"y":25,"w":24,"h":4},
+      "options": {"mode":"markdown","content":"Дашборд не привязан к тестовым идентификаторам. Он выбирает все реальные инспекции указанной ВМ, сравнивает каждый снимок с предыдущим и показывает изменившиеся компоненты. Если к инспекции применена утверждённая или явно переданная базовая линия, несоответствие отпечатка подтверждается правилом **SEC-11**. Выберите ВМ в верхней части страницы; новые инспекции появятся автоматически."}
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Хронология реальных инспекций и базовых линий",
+      "gridPos": {"x":0,"y":29,"w":24,"h":9},
+      "datasource": {"uid":"postgresql"},
+      "targets": [{"refId":"A","format":"table","rawQuery":true,"rawSql":"SELECT inspected_at AS \"Время\", inspection_id AS \"Инспекция\", payload#>>'{request,vm,name}' AS \"ВМ\", payload#>>'{request,vm,memory_mb}' AS \"Память, МБ\", payload#>>'{request,vm,vcpu_count}' AS \"vCPU\", CASE WHEN payload#>>'{request,approved_configuration_digest}' IS NOT NULL OR payload->'selected_baseline' IS NOT NULL THEN left(COALESCE(payload#>>'{request,approved_configuration_digest}',payload#>>'{selected_baseline,configuration_digest}'),23) || '…' ELSE 'не задана' END AS \"Базовая линия\", left(payload#>>'{result,configuration_digest}',23) || '…' AS \"Текущий отпечаток\", CASE WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(payload#>'{result,security_findings}', '[]'::jsonb)) AS finding WHERE finding->>'rule_id'='SEC-11') THEN 'SEC-11' ELSE '—' END AS \"Правило\", CASE WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(payload#>'{result,security_findings}', '[]'::jsonb)) AS finding WHERE finding->>'rule_id'='SEC-11') THEN 'дрейф' WHEN payload#>>'{request,approved_configuration_digest}' IS NOT NULL OR payload->'selected_baseline' IS NOT NULL THEN 'соответствует' ELSE 'без базовой линии' END AS \"Состояние\" FROM inspection_history WHERE status <> 'COLLECTION_ERROR' AND inspection_id NOT LIKE 'DEMO-DRIFT-%' AND payload#>>'{request,vm,name}' IN (${vm:sqlstring}) AND $__timeFilter(inspected_at) ORDER BY inspected_at DESC LIMIT 100"}]
+    }
+  ]
+}

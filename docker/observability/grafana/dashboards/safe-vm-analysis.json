@@ -1,0 +1,244 @@
+{
+  "uid": "safe-vm-analysis",
+  "title": "Безопасный анализ виртуальных машин",
+  "schemaVersion": 40,
+  "version": 4,
+  "style": "light",
+  "refresh": "10s",
+  "time": {"from": "now-1h", "to": "now"},
+  "tags": ["kvm", "security", "libvirt", "ssh"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Доступность программного интерфейса",
+      "description": "Текущее состояние API анализа виртуальных машин.",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "Недоступен", "color": "red"}, "1": {"text": "Доступен", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value_and_name"},
+      "targets": [{"expr": "up{job=\"safe-vm-analysis\"}", "legendFormat": "Состояние API"}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Целостность журнала аудита",
+      "description": "Последний результат проверки цепочки аудита.",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "Нарушена", "color": "red"}, "1": {"text": "Подтверждена", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value_and_name"},
+      "targets": [{"expr": "audit_chain_valid", "legendFormat": "Результат проверки"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Запущено инспекций",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "targets": [{"expr": "sum(inspection_requests_total) or vector(0)", "legendFormat": "Инспекции"}]
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Полнота результатов",
+      "description": "Доля инспекций, завершённых со статусом COMPLETE.",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 95}, {"color": "green", "value": 100}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "100 * sum(assessment_status_total{status=\"COMPLETE\"}) / clamp_min(sum(assessment_status_total), 1)", "legendFormat": "Полные результаты"}]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Ошибки сбора данных",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(collection_errors_total) or vector(0)", "legendFormat": "Ошибки сбора"}]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Ошибки SSH-подключения",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(libvirt_connection_attempts_total{transport=\"ssh\",result!=\"success\"}) or vector(0)", "legendFormat": "Неуспешные подключения"}]
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Решения подсистемы оценки",
+      "description": "Технические значения ALLOW, ALLOW_WITH_WARNING и BLOCK являются частью программного контракта; на панели используются русские пояснения.",
+      "gridPos": {"x": 0, "y": 4, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(assessment_decisions_total{decision=\"ALLOW\"}) or vector(0)", "legendFormat": "Разрешено (ALLOW)"},
+        {"expr": "sum(assessment_decisions_total{decision=\"ALLOW_WITH_WARNING\"}) or vector(0)", "legendFormat": "С предупреждением"},
+        {"expr": "sum(assessment_decisions_total{decision=\"BLOCK\"}) or vector(0)", "legendFormat": "Заблокировано (BLOCK)"}
+      ]
+    },
+    {
+      "id": 23,
+      "type": "bargauge",
+      "title": "Уровни риска безопасности",
+      "gridPos": {"x": 8, "y": 4, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(assessment_risk_levels_total{scope=\"security\",level=\"ACCEPTABLE\"}) or vector(0)", "legendFormat": "Допустимый"},
+        {"expr": "sum(assessment_risk_levels_total{scope=\"security\",level=\"SIGNIFICANT\"}) or vector(0)", "legendFormat": "Значимый"},
+        {"expr": "sum(assessment_risk_levels_total{scope=\"security\",level=\"CRITICAL\"}) or vector(0)", "legendFormat": "Критический"}
+      ]
+    },
+    {
+      "id": 22,
+      "type": "bargauge",
+      "title": "Срабатывания правил безопасности",
+      "description": "Количество находок по правилам SEC-01–SEC-05 и уровню критичности.",
+      "gridPos": {"x": 16, "y": 4, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum by (rule_id) (security_findings_total{severity=\"CRITICAL\"})", "legendFormat": "Критическое: {{rule_id}}"},
+        {"expr": "sum by (rule_id) (security_findings_total{severity=\"SIGNIFICANT\"})", "legendFormat": "Значимое: {{rule_id}}"},
+        {"expr": "sum by (rule_id) (security_findings_total{severity=\"ACCEPTABLE\"})", "legendFormat": "Допустимое: {{rule_id}}"}
+      ]
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Подключения libvirt по узлам и результатам",
+      "description": "Счётчики read-only-подключений к исходному и целевому узлам. Транспорт SSH отображается отдельно.",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(libvirt_connection_attempts_total{role=\"source\",result=\"success\"}) or vector(0)", "legendFormat": "Исходный узел: успешно"},
+        {"expr": "sum(libvirt_connection_attempts_total{role=\"source\",result!=\"success\"}) or vector(0)", "legendFormat": "Исходный узел: ошибка"},
+        {"expr": "sum(libvirt_connection_attempts_total{role=\"destination\",result=\"success\"}) or vector(0)", "legendFormat": "Целевой узел: успешно"},
+        {"expr": "sum(libvirt_connection_attempts_total{role=\"destination\",result!=\"success\"}) or vector(0)", "legendFormat": "Целевой узел: ошибка"}
+      ]
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "Ошибки сохранения снимков",
+      "gridPos": {"x": 12, "y": 12, "w": 4, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(inspection_snapshot_write_errors_total) or vector(0)", "legendFormat": "Ошибки PostgreSQL"}]
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "Пропуски обязательных данных",
+      "gridPos": {"x": 16, "y": 12, "w": 4, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(inspection_data_gaps_total) or vector(0)", "legendFormat": "Пропущенные поля"}]
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "Инспекции с неполными данными",
+      "gridPos": {"x": 20, "y": 12, "w": 4, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "sum(data_unavailable_total) or vector(0)", "legendFormat": "DATA_UNAVAILABLE"}]
+    },
+    {
+      "id": 15,
+      "type": "bargauge",
+      "title": "Статусы выполнения анализа",
+      "gridPos": {"x": 0, "y": 20, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(assessment_status_total{status=\"COMPLETE\"}) or vector(0)", "legendFormat": "Завершено полностью"},
+        {"expr": "sum(assessment_status_total{status=\"DATA_UNAVAILABLE\"}) or vector(0)", "legendFormat": "Недостаточно данных"},
+        {"expr": "sum(assessment_status_total{status=\"COLLECTION_ERROR\"}) or vector(0)", "legendFormat": "Ошибка сбора"}
+      ]
+    },
+    {
+      "id": 12,
+      "type": "bargauge",
+      "title": "HTTP-запросы по кодам ответа",
+      "gridPos": {"x": 8, "y": 20, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [{"expr": "sum by (status) (http_requests_total)", "legendFormat": "Код HTTP {{status}}"}]
+    },
+    {
+      "id": 16,
+      "type": "bargauge",
+      "title": "Уровни общего риска",
+      "gridPos": {"x": 16, "y": 20, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(assessment_risk_levels_total{scope=\"overall\",level=\"ACCEPTABLE\"}) or vector(0)", "legendFormat": "Допустимый"},
+        {"expr": "sum(assessment_risk_levels_total{scope=\"overall\",level=\"SIGNIFICANT\"}) or vector(0)", "legendFormat": "Значимый"},
+        {"expr": "sum(assessment_risk_levels_total{scope=\"overall\",level=\"CRITICAL\"}) or vector(0)", "legendFormat": "Критический"}
+      ]
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "Последние результаты инспекций",
+      "gridPos": {"x": 0, "y": 28, "w": 12, "h": 10},
+      "datasource": {"uid": "postgresql"},
+      "targets": [{"refId": "A", "format": "table", "rawQuery": true, "rawSql": "SELECT inspected_at AS \"Время\", inspection_id AS \"Инспекция\", status AS \"Статус\", decision AS \"Решение\", risk_level AS \"Риск\" FROM inspection_history WHERE $__timeFilter(inspected_at) AND inspection_id NOT LIKE 'DEMO-DRIFT-%' ORDER BY inspected_at DESC LIMIT 20"}]
+    },
+    {
+      "id": 14,
+      "type": "logs",
+      "title": "Журнал завершённых инспекций",
+      "description": "Технические поля level, service_name, inspection_id, status и decision сохраняются без перевода, поскольку используются в LogQL и для корреляции событий.",
+      "gridPos": {"x": 12, "y": 28, "w": 12, "h": 10},
+      "datasource": {"uid": "loki"},
+      "targets": [{"expr": "{service_name=\"nir4-analysis\"} |= \"inspection_completed\""}]
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "Криптографическая защита аудита",
+      "description": "Значение 1 подтверждает формирование и проверку записей аудита с HMAC-SHA-256.",
+      "gridPos": {"x": 0, "y": 38, "w": 8, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "ОТКЛЮЧЕНА", "color": "red"}, "1": {"text": "ВКЛЮЧЕНА", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "audit_hmac_enabled", "legendFormat": "HMAC-SHA-256"}]
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Результат проверки криптографической цепочки",
+      "description": "Значение 1 подтверждает, что HMAC-SHA-256-цепочка журнала аудита не была изменена.",
+      "gridPos": {"x": 8, "y": 38, "w": 8, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "НАРУШЕНА", "color": "red"}, "1": {"text": "ПОДТВЕРЖДЕНА", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "audit_chain_valid", "legendFormat": "HMAC-цепочка"}]
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Целостность защитной конфигурации",
+      "description": "Значение 1 подтверждает корректность HMAC-манифеста и контрольных сумм защищаемых файлов.",
+      "gridPos": {"x": 16, "y": 38, "w": 8, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "НАРУШЕНА", "color": "red"}, "1": {"text": "ПОДТВЕРЖДЕНА", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}, "color": {"mode": "thresholds"}}},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "targets": [{"expr": "security_config_integrity", "legendFormat": "HMAC-манифест"}]
+    },
+    {
+      "id": 26,
+      "type": "text",
+      "title": "Пояснение технических обозначений",
+      "gridPos": {"x": 0, "y": 42, "w": 24, "h": 6},
+      "options": {"mode": "markdown", "content": "Пользовательские названия панелей и легенд приведены на русском языке. Технические значения **COMPLETE**, **DATA_UNAVAILABLE**, **COLLECTION_ERROR**, **ALLOW**, **ALLOW_WITH_WARNING**, **BLOCK**, имена метрик Prometheus и поля журналов Loki оставлены без перевода: они входят в программный контракт и используются в PromQL/LogQL-запросах. Идентификатор `inspection_id` связывает запись журнала, результат в PostgreSQL и трассировку Tempo."}
+    }
+  ]
+}

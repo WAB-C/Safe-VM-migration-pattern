@@ -1,0 +1,127 @@
+{
+  "runs": 20,
+  "mean_seconds": 4.1254199350005365,
+  "p95_seconds": 8.544596799998544,
+  "samples": [
+    {
+      "run": 1,
+      "duration_seconds": 6.397540200006915,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 2,
+      "duration_seconds": 0.920323800004553,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 3,
+      "duration_seconds": 2.0172752999933437,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 4,
+      "duration_seconds": 4.115531700008432,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 5,
+      "duration_seconds": 6.897398600005545,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 6,
+      "duration_seconds": 0.8178206000011414,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 7,
+      "duration_seconds": 7.306726199996774,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 8,
+      "duration_seconds": 6.993712499999674,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 9,
+      "duration_seconds": 8.622073899998213,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 10,
+      "duration_seconds": 1.3114429999986896,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 11,
+      "duration_seconds": 1.0712128000013763,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 12,
+      "duration_seconds": 7.146764400007669,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 13,
+      "duration_seconds": 8.544596799998544,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 14,
+      "duration_seconds": 5.950520900005358,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 15,
+      "duration_seconds": 5.549345999999787,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 16,
+      "duration_seconds": 1.0869512999925064,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 17,
+      "duration_seconds": 1.2494389000057708,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 18,
+      "duration_seconds": 0.9355515999923227,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 19,
+      "duration_seconds": 0.834594100000686,
+      "status": "COMPLETE",
+      "http_status": 200
+    },
+    {
+      "run": 20,
+      "duration_seconds": 4.739576099993428,
+      "status": "COMPLETE",
+      "http_status": 200
+    }
+  ]
+}

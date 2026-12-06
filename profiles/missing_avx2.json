@@ -1,0 +1,19 @@
+{
+  "migration_id": "MIG-DEMO-WARNING",
+  "vm": {
+    "id": "vm-002",
+    "name": "test-vm",
+    "os": "Ubuntu 24.04",
+    "memory_mb": 4096,
+    "vcpu_count": 2,
+    "cpu": {"required_features": ["nx", "sse4.2"], "preferred_features": ["avx2"]}
+  },
+  "source": {
+    "hostname": "kvm-source", "hypervisor": "kvm", "hypervisor_version": "8.2", "architecture": "x86_64",
+    "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx", "sse4.2", "avx2"], "logical_count": 8}, "memory_mb": 16384
+  },
+  "destination": {
+    "hostname": "kvm-destination", "hypervisor": "kvm", "hypervisor_version": "8.2", "architecture": "x86_64",
+    "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx", "sse4.2"], "logical_count": 8}, "memory_mb": 16384
+  }
+}

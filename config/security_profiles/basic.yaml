@@ -1,0 +1,68 @@
+id: "basic"
+version: "1.2.0"
+title: "Базовый профиль"
+description: >-
+  Минимальная проверка технической совместимости и основных защитных свойств.
+  Предназначена для первичной инвентаризации и учебных стендов.
+enabled_rules:
+  - "BR-01"
+  - "BR-02"
+  - "BR-03"
+  - "BR-04"
+  - "BR-05"
+  - "BR-06"
+  - "BR-07"
+  - "BR-08"
+  - "BR-09"
+  - "BR-10"
+  - "BR-11"
+  - "BR-12"
+  - "SEC-01"
+  - "SEC-02"
+  - "SEC-03"
+  - "SEC-05"
+  - "SEC-06"
+  - "SEC-07"
+  - "SEC-08"
+  - "SEC-09"
+  - "SEC-10"
+  - "SEC-11"
+  - "SEC-12"
+  - "SEC-14"
+  - "SEC-16"
+severity_overrides:
+  "SEC-05": "SIGNIFICANT"
+thresholds:
+  memory_headroom_percent: 0
+  storage_headroom_percent: 0
+  allowed_connection_transports: ["local", "ssh", "tls"]
+  require_read_only_evidence: false
+  require_transport_evidence: false
+  require_peer_identity_evidence: false
+  require_management_restriction_evidence: false
+  require_network_isolation_evidence: false
+  require_integrity_evidence: false
+  require_version_evidence: false
+  require_guest_inspection: false
+  required_trust_level: null
+  minimum_qemu_version: null
+  minimum_libvirt_version: null
+risk_model:
+  acceptable_max: 30
+  significant_max: 69
+  accumulation_factor: 0.10
+  uncertainty_multiplier: 1.15
+  max_control_reduction_percent: 60
+  likelihood_by_severity: {ACCEPTABLE: 1, SIGNIFICANT: 3, CRITICAL: 4}
+  impact_by_severity: {ACCEPTABLE: 1, SIGNIFICANT: 3, CRITICAL: 5}
+  rule_likelihood_overrides: {SEC-06: 5, SEC-07: 4, SEC-10: 4, SEC-12: 4}
+  rule_impact_overrides: {SEC-06: 5, SEC-07: 5, SEC-10: 5, SEC-12: 5}
+  compensating_controls:
+    SEC-06: {MIGRATION_VPN: 35}
+    SEC-08: {FIREWALL_ACL: 25}
+    SEC-09: {VULNERABILITY_BACKPORTS_VERIFIED: 30}
+    SEC-10: {MIGRATION_VPN: 40}
+decisions:
+  ACCEPTABLE: "ALLOW"
+  SIGNIFICANT: "ALLOW_WITH_WARNING"
+  CRITICAL: "BLOCK"

@@ -1,0 +1,32 @@
+{
+  "migration_id": "MIG-DEMO-ALLOW",
+  "vm": {
+    "id": "vm-001",
+    "name": "test-vm",
+    "os": "Ubuntu 24.04",
+    "memory_mb": 4096,
+    "vcpu_count": 2,
+    "cpu": {"model": "host-model", "required_features": ["nx", "sse4.2"], "preferred_features": ["aes", "avx2"]},
+    "configuration_version": "pc-q35-8.2",
+    "virtual_devices": [{"type": "network", "model": "virtio"}],
+    "networks": [{"network": "prod"}]
+  },
+  "source": {
+    "hostname": "kvm-source",
+    "hypervisor": "kvm",
+    "hypervisor_version": "8.2",
+    "architecture": "x86_64",
+    "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx", "sse4.2", "aes", "avx2"], "logical_count": 16},
+    "memory_mb": 32768
+  },
+  "destination": {
+    "hostname": "kvm-destination",
+    "hypervisor": "kvm",
+    "hypervisor_version": "8.2",
+    "architecture": "amd64",
+    "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx", "sse4.2", "aes", "avx2"], "logical_count": 16},
+    "memory_mb": 32768,
+    "supported_device_models": ["virtio"],
+    "networks": ["prod"]
+  }
+}

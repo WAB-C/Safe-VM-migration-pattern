@@ -1,0 +1,21 @@
+{
+  "hosts": [
+    {
+      "id": "kvm-source",
+      "uri": "qemu:///system",
+      "collector": "libvirt",
+      "trust_level": "trusted",
+      "management_access_restricted": true,
+      "migration_network_isolated": false
+    },
+    {
+      "id": "kvm-destination",
+      "uri": "qemu+ssh://migr_user@192.168.31.182/system?keyfile=/home/migr_user/.ssh/id_ed25519_libvirt",
+      "collector": "libvirt",
+      "trust_level": "trusted",
+      "fingerprint": "SHA256:KgLHWpkJoP9q5Q9Jl5Q4n1dYmKUyHGSfgjU8JxQ8/Tg",
+      "management_access_restricted": true,
+      "migration_network_isolated": false
+    }
+  ]
+}

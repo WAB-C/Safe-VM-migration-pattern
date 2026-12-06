@@ -1,0 +1,6 @@
+{
+  "migration_id": "MIG-DEMO-BLOCK-NX",
+  "vm": {"id": "vm-003", "name": "test-vm", "os": "Ubuntu 24.04", "memory_mb": 4096, "vcpu_count": 2, "cpu": {"required_features": ["nx"]}},
+  "source": {"hostname": "kvm-source", "hypervisor": "kvm", "hypervisor_version": "8.2", "architecture": "x86_64", "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["nx"], "logical_count": 8}, "memory_mb": 16384},
+  "destination": {"hostname": "kvm-destination", "hypervisor": "kvm", "hypervisor_version": "8.2", "architecture": "x86_64", "cpu": {"vendor": "Intel", "model": "Xeon", "features": ["sse4.2"], "logical_count": 8}, "memory_mb": 16384}
+}

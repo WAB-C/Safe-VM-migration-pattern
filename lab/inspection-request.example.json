@@ -1,0 +1,8 @@
+{
+  "migration_id": "NIR4-SERIES",
+  "vm_ref": "nir4-test-vm",
+  "source_host_id": "kvm-source",
+  "destination_host_id": "kvm-destination",
+  "migration_transport": "tunnelled-ssh",
+  "migration_transport_encrypted": true
+}

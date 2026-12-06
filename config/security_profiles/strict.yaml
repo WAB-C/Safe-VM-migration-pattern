@@ -1,0 +1,75 @@
+id: "strict"
+version: "1.3.0"
+title: "Строгий профиль"
+description: >-
+  Профиль для контролируемой среды. Запрещает решение по неполным данным,
+  требует подтверждённое безопасное подключение и двадцатипроцентный запас ресурсов.
+enabled_rules:
+  - "BR-00"
+  - "BR-01"
+  - "BR-02"
+  - "BR-03"
+  - "BR-04"
+  - "BR-05"
+  - "BR-06"
+  - "BR-07"
+  - "BR-08"
+  - "BR-09"
+  - "BR-10"
+  - "BR-11"
+  - "BR-12"
+  - "SEC-01"
+  - "SEC-02"
+  - "SEC-03"
+  - "SEC-04"
+  - "SEC-05"
+  - "SEC-06"
+  - "SEC-07"
+  - "SEC-08"
+  - "SEC-09"
+  - "SEC-10"
+  - "SEC-11"
+  - "SEC-12"
+  - "SEC-13"
+  - "SEC-14"
+  - "SEC-15"
+  - "SEC-16"
+severity_overrides:
+  "BR-10": "CRITICAL"
+  "SEC-13": "CRITICAL"
+  "SEC-15": "CRITICAL"
+  "SEC-16": "CRITICAL"
+thresholds:
+  memory_headroom_percent: 20
+  storage_headroom_percent: 20
+  allowed_connection_transports: ["local", "ssh", "tls"]
+  require_read_only_evidence: true
+  require_transport_evidence: true
+  require_peer_identity_evidence: true
+  require_management_restriction_evidence: true
+  require_network_isolation_evidence: true
+  require_integrity_evidence: true
+  require_version_evidence: true
+  require_guest_inspection: true
+  required_trust_level: "trusted"
+  minimum_qemu_version: "8.0.0"
+  minimum_libvirt_version: "9.0.0"
+risk_model:
+  acceptable_max: 15
+  significant_max: 49
+  accumulation_factor: 0.20
+  uncertainty_multiplier: 1.30
+  max_control_reduction_percent: 40
+  likelihood_by_severity: {ACCEPTABLE: 1, SIGNIFICANT: 3, CRITICAL: 4}
+  impact_by_severity: {ACCEPTABLE: 1, SIGNIFICANT: 3, CRITICAL: 5}
+  rule_likelihood_overrides: {SEC-06: 5, SEC-07: 4, SEC-10: 4, SEC-12: 4, SEC-14: 4, SEC-15: 3, SEC-16: 3}
+  rule_impact_overrides: {SEC-06: 5, SEC-07: 5, SEC-10: 5, SEC-12: 5, SEC-14: 5, SEC-15: 4, SEC-16: 5}
+  compensating_controls:
+    SEC-06: {MIGRATION_VPN: 30}
+    SEC-08: {FIREWALL_ACL: 20}
+    SEC-09: {VULNERABILITY_BACKPORTS_VERIFIED: 20}
+    SEC-10: {MIGRATION_VPN: 30}
+decisions:
+  ACCEPTABLE: "ALLOW"
+  SIGNIFICANT: "ALLOW_WITH_WARNING"
+  CRITICAL: "BLOCK"
